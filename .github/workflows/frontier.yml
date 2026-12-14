@@ -4,8 +4,7 @@ on:
   schedule:
     # About every 30 minutes (times are UTC).
     - cron: '7,37 * * * *'
-    # Just after midnight DFW time, when the next day's GoWild seats open
-    # (05:xx UTC in daylight time, 06:xx UTC in standard time).
+    # Just after midnight DFW time, when the next day's GoWild seats open.
     - cron: '2 5,6 * * *'
   workflow_dispatch:
     inputs:
@@ -17,7 +16,7 @@ on:
         required: false
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/frontier.yml']
+    paths-ignore: ['README.md']
 
 permissions:
   contents: read
@@ -41,10 +40,19 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
+      - name: Put the site together
+        run: |
+          mkdir -p _site/assets/fonts _site/data
+          cp index.html frontier.html _site/
+          cp brand.css frontier.css frontier.js _site/assets/
+          cp dm-sans-wght.woff2 instrument-serif-italic.woff2 _site/assets/fonts/
+          cp gowild-rules.json peak-days.json routes-dfw.json _site/data/
+
       - name: Get the data the site shows now
         run: |
           curl -fsSL "${{ steps.pages.outputs.base_url }}/data/frontier.json" -o prev-frontier.json \
-            || cp site/data/frontier.json prev-frontier.json
+            || echo '{"origin":"DFW","status":{},"pages":{},"flights":[]}' > prev-frontier.json
+          cp prev-frontier.json _site/data/frontier.json
 
       - uses: actions/setup-node@v4
         if: github.event_name != 'push'
@@ -59,24 +67,19 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Check Frontier for GoWild seats
-        id: scan
         if: github.event_name != 'push'
         continue-on-error: true
         env:
           ROUTE: ${{ inputs.route }}
           DATE: ${{ inputs.date }}
         run: |
-          ARGS="--prev=prev-frontier.json --out=site/data/frontier.json"
+          ARGS="--config=frontier-config.json --prev=prev-frontier.json --out=_site/data/frontier.json"
           if [ -n "$ROUTE" ]; then ARGS="$ARGS --route=$ROUTE"; [ -n "$DATE" ] && ARGS="$ARGS --date=$DATE"; fi
-          node scraper/run-frontier.js $ARGS
-
-      - name: Keep the last data when nothing new was scanned
-        if: github.event_name == 'push' || steps.scan.outcome == 'failure'
-        run: cp prev-frontier.json site/data/frontier.json
+          node run-frontier.js $ARGS
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
       - id: deploy
         uses: actions/deploy-pages@v4
