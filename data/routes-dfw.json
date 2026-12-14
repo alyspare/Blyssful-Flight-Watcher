@@ -1,0 +1,303 @@
+{
+ "origin": "DFW",
+ "note": "Frontier nonstops from DFW, gathered from public route listings on 2026-12-14. Routes change seasonally.",
+ "routes": [
+  {
+   "code": "ATL",
+   "city": "Atlanta",
+   "place": "GA",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "2-3"
+  },
+  {
+   "code": "BWI",
+   "city": "Baltimore",
+   "place": "MD",
+   "region": "Northeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "CUN",
+   "city": "Cancún",
+   "place": "Mexico",
+   "region": "Caribbean & Latin America",
+   "type": "International",
+   "days": "Daily",
+   "flights_per_day": null
+  },
+  {
+   "code": "CLT",
+   "city": "Charlotte",
+   "place": "NC",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "MDW",
+   "city": "Chicago Midway",
+   "place": "IL",
+   "region": "Midwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "ORD",
+   "city": "Chicago O'Hare",
+   "place": "IL",
+   "region": "Midwest",
+   "type": "Domestic",
+   "days": null,
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "CVG",
+   "city": "Cincinnati",
+   "place": "OH",
+   "region": "Midwest",
+   "type": "Domestic",
+   "days": "Mon, Wed, Fri",
+   "flights_per_day": null
+  },
+  {
+   "code": "DEN",
+   "city": "Denver",
+   "place": "CO",
+   "region": "Mountain West",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "3-4"
+  },
+  {
+   "code": "DTW",
+   "city": "Detroit",
+   "place": "MI",
+   "region": "Midwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "IAD",
+   "city": "Washington Dulles",
+   "place": "VA",
+   "region": "Northeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "FLL",
+   "city": "Fort Lauderdale",
+   "place": "FL",
+   "region": "Florida",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "GUA",
+   "city": "Guatemala City",
+   "place": "Guatemala",
+   "region": "Caribbean & Latin America",
+   "type": "International",
+   "days": null,
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "LAS",
+   "city": "Las Vegas",
+   "place": "NV",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "3-4"
+  },
+  {
+   "code": "LAX",
+   "city": "Los Angeles",
+   "place": "CA",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "2-3"
+  },
+  {
+   "code": "MIA",
+   "city": "Miami",
+   "place": "FL",
+   "region": "Florida",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "MSP",
+   "city": "Minneapolis",
+   "place": "MN",
+   "region": "Midwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "BNA",
+   "city": "Nashville",
+   "place": "TN",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": "Mon, Wed, Thu, Fri, Sun",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "MSY",
+   "city": "New Orleans",
+   "place": "LA",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": "Mon, Tue, Thu, Fri, Sat, Sun",
+   "flights_per_day": null
+  },
+  {
+   "code": "EWR",
+   "city": "Newark",
+   "place": "NJ",
+   "region": "Northeast",
+   "type": "Domestic",
+   "days": null,
+   "flights_per_day": "1"
+  },
+  {
+   "code": "LGA",
+   "city": "New York LaGuardia",
+   "place": "NY",
+   "region": "Northeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "ONT",
+   "city": "Ontario",
+   "place": "CA",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "MCO",
+   "city": "Orlando",
+   "place": "FL",
+   "region": "Florida",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "2-3"
+  },
+  {
+   "code": "PHL",
+   "city": "Philadelphia",
+   "place": "PA",
+   "region": "Northeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "PHX",
+   "city": "Phoenix",
+   "place": "AZ",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  },
+  {
+   "code": "RDU",
+   "city": "Raleigh/Durham",
+   "place": "NC",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "SLC",
+   "city": "Salt Lake City",
+   "place": "UT",
+   "region": "Mountain West",
+   "type": "Domestic",
+   "days": "Mon, Tue, Thu, Sat, Sun",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "SAN",
+   "city": "San Diego",
+   "place": "CA",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": null,
+   "flights_per_day": null
+  },
+  {
+   "code": "SFO",
+   "city": "San Francisco",
+   "place": "CA",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Mon, Tue, Thu, Fri, Sun",
+   "flights_per_day": "1"
+  },
+  {
+   "code": "SJO",
+   "city": "San José",
+   "place": "Costa Rica",
+   "region": "Caribbean & Latin America",
+   "type": "International",
+   "days": null,
+   "flights_per_day": null
+  },
+  {
+   "code": "SJU",
+   "city": "San Juan",
+   "place": "Puerto Rico",
+   "region": "Caribbean & Latin America",
+   "type": "Domestic",
+   "days": null,
+   "flights_per_day": "2"
+  },
+  {
+   "code": "SAL",
+   "city": "San Salvador",
+   "place": "El Salvador",
+   "region": "Caribbean & Latin America",
+   "type": "International",
+   "days": null,
+   "flights_per_day": "1-3"
+  },
+  {
+   "code": "SNA",
+   "city": "Santa Ana / Orange County",
+   "place": "CA",
+   "region": "West Coast & Southwest",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": null
+  },
+  {
+   "code": "TPA",
+   "city": "Tampa",
+   "place": "FL",
+   "region": "Florida",
+   "type": "Domestic",
+   "days": "Daily",
+   "flights_per_day": "1-2"
+  }
+ ]
+}

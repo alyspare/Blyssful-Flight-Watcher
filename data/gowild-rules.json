@@ -1,0 +1,18 @@
+{
+ "source": "https://www.flyfrontier.com/deals/gowild-pass/",
+ "windows": {
+  "domesticDaysBefore": 1,
+  "internationalDaysBefore": 10
+ },
+ "charges": {
+  "fare": 0.01,
+  "earlyBookingFrom": 1,
+  "peakDayLow": 59,
+  "peakDayHigh": 229
+ },
+ "chargeSources": {
+  "fare": "https://www.flyfrontier.com/deals/gowild-pass/",
+  "earlyBookingFrom": "https://www.flyfrontier.com/fees",
+  "peakDay": "https://www.wildfares.com/gowild-blackout-dates"
+ }
+}
