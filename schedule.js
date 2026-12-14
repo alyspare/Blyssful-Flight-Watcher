@@ -26,6 +26,7 @@ function airportsFor(side, config) {
   if (side === 'origin') return [config.origin];
   if (side === 'domestic') return config.destinations.domestic;
   if (side === 'international') return config.destinations.international;
+  if (side === 'top') return config.destinations.top ?? [];
   if (side === 'all') return [...config.destinations.domestic, ...config.destinations.international];
   return Array.isArray(side) ? side : [side];
 }

@@ -11,6 +11,7 @@ Flight boards for trips out of DFW, styled like the Blyssful Content Planner. Th
 | `index.html`, `frontier.html` | The home page and the GoWild board |
 | `brand.css`, `frontier.css`, `frontier.js` | The look and the board's code |
 | `dm-sans-wght.woff2`, `instrument-serif-italic.woff2` | Fonts (SIL Open Font License) |
+| `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest` | The plane app icon and Home Screen app settings |
 | `gowild-rules.json`, `peak-days.json`, `routes-dfw.json` | Booking windows and costs, peak days, DFW routes |
 | `frontier-config.json` | Which routes and dates get checked, and how often |
 | `run-frontier.js`, `frontier-client.js`, `parse.js`, `schedule.js`, `links.js` | The scanner |
@@ -31,6 +32,9 @@ Each run puts the site together in a `_site` folder on GitHub's side (pages in `
 
 - **Status pill:** "Updated X min ago" is normal. Red means Frontier blocked the last scan, and the board is showing the last good data.
 - **Seats:** "3 left" is Frontier's count. **Open** means GoWild seats were on sale with no count shown. Amber means 2 or fewer.
+- **Headliner:** how many of your top destination lanes have GoWild seats on the chosen date. Tap a code to open that lane.
+- **Route cards:** show the first 5 flights. **See all** opens the lane with every flight, a date picker for any date, and buttons to search it (or the return trip) on Frontier.
+- **Dates:** the chips are the dates that have been checked. **Other date** picks any date; routes not checked for it can still be opened and searched on Frontier.
 - **Search on Frontier** opens the same search in your own browser, where you sign in and book.
 
 ## If something stops working
@@ -41,7 +45,7 @@ Each run puts the site together in a `_site` folder on GitHub's side (pages in `
 
 ## Changing routes or timing
 
-Edit `frontier-config.json`: `destinations` holds the airports to watch, `tiers` sets which dates get checked and how often, and `maxPagesPerRun` / `delayMs` set how gently it searches. Edit `peak-days.json` and `gowild-rules.json` when Frontier publishes new dates or charges.
+Edit `frontier-config.json`: `destinations` holds the airports to watch (`top` is your top destinations: they get the ★, the headliner count and checks 10 days ahead; also set `"top": true` on them in `routes-dfw.json` so the board shows them before the next scan), `tiers` sets which dates get checked and how often, and `maxPagesPerRun` / `delayMs` set how gently it searches. Edit `peak-days.json` and `gowild-rules.json` when Frontier publishes new dates or charges.
 
 ## Credits
 

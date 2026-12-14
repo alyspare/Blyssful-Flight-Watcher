@@ -47,6 +47,7 @@ jobs:
           cp brand.css frontier.css frontier.js _site/assets/
           cp dm-sans-wght.woff2 instrument-serif-italic.woff2 _site/assets/fonts/
           cp gowild-rules.json peak-days.json routes-dfw.json _site/data/
+          cp apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest _site/
 
       - name: Get the data the site shows now
         run: |

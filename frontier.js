@@ -44,7 +44,7 @@
   // ---------- state ----------
   var S = {
     data: null, routes: {}, peaks: new Map(), rules: null,
-    dir: 'out', date: null, q: '', sort: 'time', gwOnly: true, nonstop: false,
+    dir: 'out', date: null, q: '', sort: 'time', gwOnly: true, nonstop: false, topOnly: false, top: [], sheet: null,
     calMonth: today().slice(0, 7), calSel: null, day: today(),
   };
 
@@ -63,7 +63,7 @@
       getJson('data/peak-days.json').catch(function () { return { peakDays: [] }; }),
       getJson('data/gowild-rules.json').catch(function () { return null; }),
     ]).then(function (r) {
-      (r[0].routes || []).forEach(function (x) { S.routes[x.code] = x; });
+      (r[0].routes || []).forEach(function (x) { S.routes[x.code] = x; if (x.top) S.top.push(x.code); });
       (r[1].peakDays || []).forEach(function (p) { S.peaks.set(p.date, p.period); });
       S.rules = r[2];
     });
@@ -71,7 +71,7 @@
 
   function loadLive() {
     return getJson('data/frontier.json', true)
-      .then(function (d) { S.data = d && typeof d === 'object' ? d : { flights: [], pages: {} }; })
+      .then(function (d) { S.data = d && typeof d === 'object' ? d : { flights: [], pages: {} }; if (Array.isArray(S.data.top) && S.data.top.length) S.top = S.data.top; })
       .catch(function () { S.data = { flights: [], pages: {}, missing: true }; });
   }
 
@@ -149,6 +149,25 @@
   }
 
   // ---------- live board ----------
+  function isTop(code) { return S.top.indexOf(code) >= 0; }
+  function laneKey(o, d, date) { return o + '-' + d + '-' + date; }
+  function laneEnds(code) { return S.dir === 'out' ? [ORIGIN, code] : [code, ORIGIN]; }
+  function pageInfo(code, date) { var e = laneEnds(code); return ((S.data && S.data.pages) || {})[laneKey(e[0], e[1], date)] || null; }
+  function laneFlights(code, date) {
+    var e = laneEnds(code);
+    return ((S.data && S.data.flights) || []).filter(function (f) { return f.date === date && f.o === e[0] && f.d === e[1]; });
+  }
+  function laneWindowOpens(code, date) {
+    var r = S.routes[code];
+    var days = r && r.type === 'International' ? intlDays() : domDays();
+    return addDays(date, -days);
+  }
+  function shortClock(stamp) {
+    if (!stamp) return '';
+    var h = +stamp.slice(11, 13), m = stamp.slice(14, 16);
+    return (h % 12 || 12) + ':' + m + (h < 12 ? 'a' : 'p');
+  }
+
   function pagesFor(dir) {
     var pages = (S.data && S.data.pages) || {};
     return Object.keys(pages).filter(function (k) {
@@ -160,8 +179,8 @@
   function availableDates() {
     var t = today();
     var set = new Set(pagesFor(S.dir).map(function (p) { return p.date; }).filter(function (d) { return d >= t; }));
-    var flyNow = addDays(t, domDays());
-    set.add(flyNow);
+    set.add(addDays(t, domDays()));
+    if (S.date && S.date >= t) set.add(S.date);
     return Array.from(set).sort();
   }
 
@@ -169,7 +188,7 @@
     var box = $('dates');
     var dates = availableDates();
     var flyNow = addDays(today(), domDays());
-    if (!S.date || dates.indexOf(S.date) < 0) S.date = dates.indexOf(flyNow) >= 0 ? flyNow : dates[0];
+    if (!S.date || S.date < today()) S.date = flyNow;
     box.textContent = '';
     dates.forEach(function (d) {
       var label = d === today() ? 'Today' : d === flyNow ? 'Tomorrow · Fly now' : fmtLong(d);
@@ -177,13 +196,16 @@
       var b = el('button', null, label);
       b.type = 'button';
       b.setAttribute('aria-pressed', d === S.date ? 'true' : 'false');
-      b.addEventListener('click', function () { S.date = d; drawDates(); drawBoard(); });
+      b.addEventListener('click', function () { S.date = d; drawLive(); });
       box.appendChild(b);
     });
+    var any = $('any-date');
+    any.min = today();
+    any.value = S.date;
   }
 
-  function seatsPill(f) {
-    if (f.gw === null) return el('span', 'pill muted', 'No GoWild');
+  function seatsPill(f, short) {
+    if (f.gw === null) return el('span', 'pill muted', short ? '—' : 'No GoWild');
     if (f.gwSeats === null || f.gwSeats === undefined) return el('span', 'pill ok', 'Open');
     return el('span', 'pill ' + (f.gwSeats <= 2 ? 'warn' : 'ok'), f.gwSeats + ' left');
   }
@@ -198,138 +220,208 @@
     return '';
   }
 
+  // Every lane for the chosen direction and date, with what the last scan found.
+  function buildLanes(date) {
+    var codes = new Set(Object.keys(S.routes));
+    S.top.forEach(function (c) { codes.add(c); });
+    pagesFor(S.dir).forEach(function (p) { if (p.date === date) codes.add(S.dir === 'out' ? p.d : p.o); });
+    ((S.data && S.data.flights) || []).forEach(function (f) {
+      if (f.date !== date) return;
+      if (S.dir === 'out' && f.o === ORIGIN) codes.add(f.d);
+      if (S.dir === 'back' && f.d === ORIGIN) codes.add(f.o);
+    });
+    codes.delete(ORIGIN);
+    return Array.from(codes).map(function (code) {
+      var all = laneFlights(code, date);
+      var list = all.filter(function (f) { return !S.nonstop || f.stops === 0; });
+      var gw = list.filter(function (f) { return f.gw !== null; });
+      return {
+        code: code, top: isTop(code), info: pageInfo(code, date), all: all,
+        list: S.gwOnly ? gw : list, gw: gw,
+        low: gw.length ? Math.min.apply(null, gw.map(function (f) { return f.gw; })) : null,
+        seats: gw.reduce(function (n, f) { return n + (f.gwSeats == null ? 9 : f.gwSeats); }, 0),
+        first: gw.length ? gw[0].dep : (list[0] ? list[0].dep : '9'),
+      };
+    });
+  }
+
+  function drawHeadliner(lanes) {
+    var box = $('headliner');
+    if (!S.top.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var tops = lanes.filter(function (l) { return l.top; });
+    var open = tops.filter(function (l) { return l.gw.length; });
+    var checked = tops.filter(function (l) { return l.info; });
+    $('top-count').textContent = String(open.length);
+    $('top-label').textContent = (open.length === 1 ? 'top destination lane' : 'top destination lanes') + ' available';
+    var dirWord = S.dir === 'out' ? 'from DFW' : 'back to DFW';
+    $('top-sub').textContent = fmtLong(S.date) + ', ' + dirWord + '. ' + checked.length + ' of ' + tops.length + ' top lanes checked' +
+      (checked.length < tops.length ? '; the rest open later or are still in the queue.' : '.');
+    var chips = $('top-chips');
+    chips.textContent = '';
+    tops.sort(function (a, b) { return (b.gw.length ? 1 : 0) - (a.gw.length ? 1 : 0) || (a.low || 1e9) - (b.low || 1e9) || (a.code < b.code ? -1 : 1); });
+    tops.forEach(function (l) {
+      var b = el('button', 'head-chip' + (l.gw.length ? '' : ' off'));
+      b.type = 'button';
+      b.appendChild(document.createTextNode(l.code + ' '));
+      b.appendChild(el('small', null, l.gw.length ? money(l.low) : (l.info ? 'none' : 'not checked')));
+      b.title = place(l.code);
+      b.addEventListener('click', function () { openSheet(l.code, S.date); });
+      chips.appendChild(b);
+    });
+  }
+
   function drawBoard() {
     var dests = $('dests');
     var noneCard = $('none-card');
     var noneList = $('none-list');
     dests.textContent = '';
     noneList.textContent = '';
-
     var date = S.date;
-    var pages = pagesFor(S.dir).filter(function (p) { return p.date === date; });
-    var flights = ((S.data && S.data.flights) || []).filter(function (f) {
-      return f.date === date && (S.dir === 'out' ? f.o === ORIGIN : f.d === ORIGIN);
-    });
-
-    var groups = new Map();
-    pages.forEach(function (p) {
-      var other = S.dir === 'out' ? p.d : p.o;
-      groups.set(other, { code: other, page: p, flights: [] });
-    });
-    flights.forEach(function (f) {
-      var other = S.dir === 'out' ? f.d : f.o;
-      if (!groups.has(other)) groups.set(other, { code: other, page: null, flights: [] });
-      groups.get(other).flights.push(f);
-    });
+    var lanes = buildLanes(date);
+    drawHeadliner(lanes);
 
     var q = S.q;
     var shown = [];
     var without = [];
-    groups.forEach(function (g) {
+    lanes.forEach(function (l) {
+      if (S.topOnly && !l.top) return;
       if (q) {
-        var hay = (g.code + ' ' + place(g.code) + ' ' + ((S.routes[g.code] || {}).region || '')).toLowerCase();
+        var hay = (l.code + ' ' + place(l.code) + ' ' + ((S.routes[l.code] || {}).region || '')).toLowerCase();
         if (hay.indexOf(q) < 0) return;
       }
-      var list = g.flights.filter(function (f) { return !S.nonstop || f.stops === 0; });
-      var gw = list.filter(function (f) { return f.gw !== null; });
-      g.list = S.gwOnly ? gw : list;
-      g.gw = gw;
-      g.low = gw.length ? Math.min.apply(null, gw.map(function (f) { return f.gw; })) : null;
-      g.seats = gw.reduce(function (n, f) { return n + (f.gwSeats == null ? 9 : f.gwSeats); }, 0);
-      g.first = gw.length ? gw[0].dep : (list[0] ? list[0].dep : '9');
-      if (g.list.length && (!S.gwOnly || gw.length)) shown.push(g); else without.push(g);
+      if (l.list.length) shown.push(l); else without.push(l);
     });
 
     shown.sort(function (a, b) {
+      if (a.top !== b.top) return a.top ? -1 : 1;
       if (S.sort === 'price') return (a.low == null ? 1e9 : a.low) - (b.low == null ? 1e9 : b.low) || (a.first < b.first ? -1 : 1);
       if (S.sort === 'seats') return b.seats - a.seats || (a.first < b.first ? -1 : 1);
       return a.first < b.first ? -1 : a.first > b.first ? 1 : 0;
     });
 
-    var totalGwFlights = shown.reduce(function (n, g) { return n + g.gw.length; }, 0);
+    var checkedLanes = lanes.filter(function (l) { return l.info; });
     var summary = $('summary');
     summary.textContent = '';
-    var checkedTimes = pages.map(function (p) { return p.info && p.info.checkedAt; }).filter(Boolean).sort();
-    if (!pages.length) {
-      summary.textContent = fmtLong(date) + ' hasn\'t been checked yet. Scans start with the fly-now date and fill in through the day.';
+    if (!checkedLanes.length) {
+      summary.textContent = fmtLong(date) + ' hasn\'t been checked yet. Tap any route below to search it on Frontier.';
     } else {
-      summary.appendChild(el('b', null, String(shown.filter(function (g) { return g.gw.length; }).length)));
-      summary.appendChild(document.createTextNode(' of ' + groups.size + ' routes have GoWild seats on ' + fmtLong(date) + ' (' + totalGwFlights + ' flights). Oldest check ' + ago(checkedTimes[0]) + '.'));
+      var times = checkedLanes.map(function (l) { return l.info.checkedAt; }).filter(Boolean).sort();
+      var withGw = lanes.filter(function (l) { return l.gw.length; }).length;
+      summary.appendChild(el('b', null, String(withGw)));
+      summary.appendChild(document.createTextNode(' of ' + checkedLanes.length + ' checked routes have GoWild seats on ' + fmtLong(date) + '. Oldest check ' + ago(times[0]) + '.'));
     }
-
-    if (!shown.length && pages.length) {
+    if (!shown.length && checkedLanes.length) {
       dests.appendChild(el('p', 'empty', S.gwOnly ? 'No GoWild seats matched at the last check. Seats open and close all day, so check back.' : 'No flights match these filters.'));
     }
 
-    shown.forEach(function (g) {
-      var card = el('article', 'card dest');
-      var head = el('div', 'dest-head');
-      head.appendChild(el('span', 'code-chip', g.code));
-      var name = el('div', 'dest-name');
-      name.appendChild(el('div', 'dest-city', S.dir === 'out' ? place(g.code) : place(g.code) + ' → DFW'));
-      var r = S.routes[g.code];
-      name.appendChild(el('div', 'dest-meta', (r ? r.region : 'Connection') + (r && r.type === 'International' ? ' · International' : '')));
-      head.appendChild(name);
-      if (g.low != null) {
-        var low = el('div', 'dest-low');
-        low.appendChild(el('div', 'from', 'GoWild from'));
-        low.appendChild(el('div', 'price', money(g.low)));
-        head.appendChild(low);
+    shown.forEach(function (l) {
+      var card = el('article', 'card dest' + (l.top ? ' is-top' : ''));
+      var top = el('div', 'dest-top');
+      top.appendChild(el('span', 'code-chip', l.code));
+      if (l.top) top.appendChild(el('span', 'star', '★'));
+      card.appendChild(top);
+      var r = S.routes[l.code];
+      card.appendChild(el('div', 'dest-city', r ? r.city : l.code));
+      if (l.low != null) {
+        var price = el('div', 'dest-price');
+        price.appendChild(el('small', null, 'from'));
+        price.appendChild(document.createTextNode(money(l.low)));
+        card.appendChild(price);
       }
-      card.appendChild(head);
-
-      var ul = el('ul', 'flights');
-      g.list.forEach(function (f) {
-        var li = el('li', 'flight' + (f.gw === null ? ' no-gw' : ''));
-        var left = el('div');
-        left.appendChild(el('div', 'flight-times', fmtClock(f.dep) + ' → ' + fmtClock(f.arr)));
-        var stops = f.stops === 0 ? 'Nonstop' : f.stops + ' stop' + (f.stops > 1 ? 's' : '') + ' · ' + (f.via || []).join(', ');
-        left.appendChild(el('div', 'flight-sub', (f.flightNos || []).join(' + ') + ' · ' + stops));
-        var tr = trendText(f);
-        if (tr) left.appendChild(el('div', 'trend', tr));
-        var right = el('div', 'flight-fare');
-        if (f.gw !== null) right.appendChild(el('span', 'gw', money(f.gw)));
-        right.appendChild(seatsPill(f));
-        var other = [];
-        if (f.den != null) other.push('Den ' + money(f.den));
-        if (f.std != null) other.push('Std ' + money(f.std));
-        if (other.length) right.appendChild(el('span', 'other', other.join(' · ')));
-        li.appendChild(left);
-        li.appendChild(right);
+      var ul = el('ul', 'mini');
+      l.list.slice(0, 5).forEach(function (f) {
+        var li = el('li', f.gw === null ? 'no-gw' : null);
+        li.appendChild(el('span', 't', shortClock(f.dep)));
+        li.appendChild(seatsPill(f, true));
         ul.appendChild(li);
       });
       card.appendChild(ul);
-
-      var foot = el('div', 'dest-foot');
-      var checked = g.page && g.page.info ? 'Checked ' + ago(g.page.info.checkedAt) : 'Not checked yet';
-      foot.appendChild(el('span', null, checked));
-      var o = S.dir === 'out' ? ORIGIN : g.code;
-      var d = S.dir === 'out' ? g.code : ORIGIN;
-      var a = el('a', 'btn primary sm', 'Search on Frontier');
-      a.href = frontierUrl(o, d, date);
-      a.target = '_blank';
-      a.rel = 'noopener';
-      foot.appendChild(a);
-      card.appendChild(foot);
+      var btn = el('button', 'see-all', 'See all ' + l.code + ' (' + l.all.length + ')');
+      btn.type = 'button';
+      btn.addEventListener('click', function () { openSheet(l.code, date); });
+      card.appendChild(btn);
       dests.appendChild(card);
     });
 
-    without.sort(function (a, b) { return a.code < b.code ? -1 : 1; });
-    noneCard.hidden = !without.length || !S.gwOnly;
-    without.forEach(function (g) {
-      var o = S.dir === 'out' ? ORIGIN : g.code;
-      var d = S.dir === 'out' ? g.code : ORIGIN;
-      var a = el('a', 'none-item');
-      a.href = frontierUrl(o, d, date);
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.appendChild(document.createTextNode(g.code + ' '));
-      var info = g.page && g.page.info;
-      var note = !info ? 'not checked' : info.status === 'ok' ? ago(info.checkedAt) : info.status === 'blocked' ? 'blocked' : 'error';
-      a.appendChild(el('small', null, note));
-      a.title = place(g.code);
-      noneList.appendChild(a);
+    without.sort(function (a, b) { return (a.top !== b.top ? (a.top ? -1 : 1) : 0) || (a.code < b.code ? -1 : 1); });
+    noneCard.hidden = !without.length;
+    $('none-title').textContent = checkedLanes.length ? (S.gwOnly ? 'No GoWild seats at the last check' : 'No flights found') : 'Not checked for this date';
+    var noneNote = $('none-note');
+    noneNote.hidden = !!checkedLanes.length;
+    noneNote.textContent = 'The scanner checks tomorrow and today for every route, the next 10 days for international and top destinations. Tap a route to open it, change its date or search it on Frontier.';
+    without.forEach(function (l) {
+      var b = el('button', 'none-item');
+      b.type = 'button';
+      b.appendChild(document.createTextNode((l.top ? '★ ' : '') + l.code + ' '));
+      var note = !l.info ? 'not checked' : l.info.status === 'ok' ? ago(l.info.checkedAt) : l.info.status === 'blocked' ? 'blocked' : 'error';
+      b.appendChild(el('small', null, note));
+      b.title = place(l.code);
+      b.addEventListener('click', function () { openSheet(l.code, date); });
+      noneList.appendChild(b);
     });
+  }
+
+  function drawLive() { drawDates(); drawBoard(); if (S.sheet) drawSheet(); }
+
+  // ---------- one lane, any date ----------
+  function openSheet(code, date) {
+    S.sheet = { code: code, date: date };
+    drawSheet();
+    var dlg = $('sheet');
+    if (dlg.showModal && !dlg.open) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function drawSheet() {
+    var sh = S.sheet;
+    if (!sh) return;
+    var code = sh.code, date = sh.date;
+    var e = laneEnds(code);
+    var r = S.routes[code];
+    $('sheet-code').textContent = code;
+    $('sheet-title').textContent = place(code);
+    $('sheet-meta').textContent = (r ? r.region + (r.type === 'International' ? ' · International' : '') + (r.connecting ? ' · Connecting flights only' : '') : 'Connection') + (isTop(code) ? ' · ★ Top destination' : '');
+    $('sheet-dir').textContent = e[0] + ' → ' + e[1];
+    var input = $('sheet-date');
+    input.min = today();
+    input.value = date;
+    var info = pageInfo(code, date);
+    var flights = laneFlights(code, date).filter(function (f) { return !S.nonstop || f.stops === 0; });
+    var opens = laneWindowOpens(code, date);
+    var status = $('sheet-status');
+    if (!info) {
+      status.textContent = fmtLong(date) + ' hasn\'t been checked for this route. ' +
+        (opens > today() ? 'Standard GoWild booking opens ' + fmtLong(opens) + '. Earlier GoWild seats can show up with an early-booking charge, so search it on Frontier to see.' : 'Search it on Frontier to see seats now.');
+    } else {
+      var gwCount = flights.filter(function (f) { return f.gw !== null; }).length;
+      status.textContent = 'Checked ' + ago(info.checkedAt) + (info.status !== 'ok' ? ' (Frontier ' + (info.status === 'blocked' ? 'blocked' : 'errored on') + ' the last try)' : '') + '. ' +
+        gwCount + ' of ' + flights.length + ' flights had GoWild seats.' + (opens > today() ? ' Standard booking opens ' + fmtLong(opens) + ', so any GoWild price before then includes an early-booking charge.' : '');
+    }
+    var ul = $('sheet-flights');
+    ul.textContent = '';
+    flights.forEach(function (f) {
+      var li = el('li', 'flight' + (f.gw === null ? ' no-gw' : ''));
+      var left = el('div');
+      left.appendChild(el('div', 'flight-times', fmtClock(f.dep) + ' → ' + fmtClock(f.arr)));
+      var stops = f.stops === 0 ? 'Nonstop' : f.stops + ' stop' + (f.stops > 1 ? 's' : '') + ' · ' + (f.via || []).join(', ');
+      left.appendChild(el('div', 'flight-sub', (f.flightNos || []).join(' + ') + ' · ' + stops));
+      var tr = trendText(f);
+      if (tr) left.appendChild(el('div', 'trend', tr));
+      var right = el('div', 'flight-fare');
+      if (f.gw !== null) right.appendChild(el('span', 'gw', money(f.gw)));
+      right.appendChild(seatsPill(f));
+      var other = [];
+      if (f.den != null) other.push('Den ' + money(f.den));
+      if (f.std != null) other.push('Std ' + money(f.std));
+      if (other.length) right.appendChild(el('span', 'other', other.join(' · ')));
+      li.appendChild(left);
+      li.appendChild(right);
+      ul.appendChild(li);
+    });
+    $('sheet-search').href = frontierUrl(e[0], e[1], date);
+    $('sheet-search').textContent = 'Search ' + e[0] + ' → ' + e[1] + ' on Frontier';
+    $('sheet-return').href = frontierUrl(e[1], e[0], date);
+    $('sheet-return').textContent = 'Return ' + e[1] + ' → ' + e[0];
   }
 
   // ---------- peak calendar ----------
@@ -419,8 +511,7 @@
     drawStatus();
     drawLede();
     drawWindows();
-    drawDates();
-    drawBoard();
+    drawLive();
     drawCalendar();
     drawDetail();
     drawPeakList();
@@ -430,15 +521,19 @@
     b.addEventListener('click', function () {
       S.dir = b.getAttribute('data-dir');
       document.querySelectorAll('#dir button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      S.date = null;
-      drawDates();
-      drawBoard();
+      drawLive();
     });
   });
+  $('any-date').addEventListener('change', function (e) { if (e.target.value && e.target.value >= today()) { S.date = e.target.value; drawLive(); } });
   $('q').addEventListener('input', function (e) { S.q = e.target.value.trim().toLowerCase(); drawBoard(); });
   $('sort').addEventListener('change', function (e) { S.sort = e.target.value; drawBoard(); });
   $('gw-only').addEventListener('change', function (e) { S.gwOnly = e.target.checked; drawBoard(); });
-  $('nonstop').addEventListener('change', function (e) { S.nonstop = e.target.checked; drawBoard(); });
+  $('nonstop').addEventListener('change', function (e) { S.nonstop = e.target.checked; drawBoard(); if (S.sheet) drawSheet(); });
+  $('top-only').addEventListener('change', function (e) { S.topOnly = e.target.checked; drawBoard(); });
+  $('sheet-date').addEventListener('change', function (e) { if (S.sheet && e.target.value && e.target.value >= today()) { S.sheet.date = e.target.value; drawSheet(); } });
+  $('sheet-close').addEventListener('click', function () { var d = $('sheet'); if (d.close) d.close(); else d.removeAttribute('open'); });
+  $('sheet').addEventListener('close', function () { S.sheet = null; });
+  $('sheet').addEventListener('click', function (e) { if (e.target === $('sheet') && $('sheet').close) $('sheet').close(); });
   $('cal-prev').addEventListener('click', function () { S.calMonth = shiftMonth(S.calMonth, -1); drawCalendar(); });
   $('cal-next').addEventListener('click', function () { S.calMonth = shiftMonth(S.calMonth, 1); drawCalendar(); });
 
@@ -447,9 +542,9 @@
     tick();
     setInterval(tick, 1000);
     // New scans land about every 30 minutes; look for them every 5.
-    setInterval(function () { loadLive().then(function () { drawStatus(); drawLede(); drawDates(); drawBoard(); }); }, 5 * 60000);
+    setInterval(function () { loadLive().then(function () { drawStatus(); drawLede(); drawLive(); }); }, 5 * 60000);
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') loadLive().then(function () { drawStatus(); drawLede(); drawDates(); drawBoard(); });
+      if (document.visibilityState === 'visible') loadLive().then(function () { drawStatus(); drawLede(); drawLive(); });
     });
   });
 })();

@@ -1,6 +1,6 @@
 {
  "origin": "DFW",
- "note": "Frontier nonstops from DFW, gathered from public route listings on 2026-12-14. Routes change seasonally.",
+ "note": "Frontier nonstops from DFW, gathered from public route listings on 2026-12-14, plus Pensacola (connecting flights only). Routes change seasonally.",
  "routes": [
   {
    "code": "ATL",
@@ -27,7 +27,8 @@
    "region": "Caribbean & Latin America",
    "type": "International",
    "days": "Daily",
-   "flights_per_day": null
+   "flights_per_day": null,
+   "top": true
   },
   {
    "code": "CLT",
@@ -72,7 +73,8 @@
    "region": "Mountain West",
    "type": "Domestic",
    "days": "Daily",
-   "flights_per_day": "3-4"
+   "flights_per_day": "3-4",
+   "top": true
   },
   {
    "code": "DTW",
@@ -108,7 +110,8 @@
    "region": "Caribbean & Latin America",
    "type": "International",
    "days": null,
-   "flights_per_day": "1-2"
+   "flights_per_day": "1-2",
+   "top": true
   },
   {
    "code": "LAS",
@@ -126,7 +129,8 @@
    "region": "West Coast & Southwest",
    "type": "Domestic",
    "days": "Daily",
-   "flights_per_day": "2-3"
+   "flights_per_day": "2-3",
+   "top": true
   },
   {
    "code": "MIA",
@@ -189,7 +193,8 @@
    "region": "West Coast & Southwest",
    "type": "Domestic",
    "days": "Daily",
-   "flights_per_day": "1"
+   "flights_per_day": "1",
+   "top": true
   },
   {
    "code": "MCO",
@@ -261,7 +266,8 @@
    "region": "Caribbean & Latin America",
    "type": "International",
    "days": null,
-   "flights_per_day": null
+   "flights_per_day": null,
+   "top": true
   },
   {
    "code": "SJU",
@@ -270,7 +276,8 @@
    "region": "Caribbean & Latin America",
    "type": "Domestic",
    "days": null,
-   "flights_per_day": "2"
+   "flights_per_day": "2",
+   "top": true
   },
   {
    "code": "SAL",
@@ -279,7 +286,8 @@
    "region": "Caribbean & Latin America",
    "type": "International",
    "days": null,
-   "flights_per_day": "1-3"
+   "flights_per_day": "1-3",
+   "top": true
   },
   {
    "code": "SNA",
@@ -288,7 +296,8 @@
    "region": "West Coast & Southwest",
    "type": "Domestic",
    "days": "Daily",
-   "flights_per_day": null
+   "flights_per_day": null,
+   "top": true
   },
   {
    "code": "TPA",
@@ -298,6 +307,17 @@
    "type": "Domestic",
    "days": "Daily",
    "flights_per_day": "1-2"
+  },
+  {
+   "code": "PNS",
+   "city": "Pensacola",
+   "place": "FL",
+   "region": "Southeast",
+   "type": "Domestic",
+   "days": null,
+   "flights_per_day": null,
+   "connecting": true,
+   "top": true
   }
  ]
 }

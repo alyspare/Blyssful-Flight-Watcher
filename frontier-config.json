@@ -38,6 +38,18 @@
       "GUA",
       "SJO",
       "SAL"
+    ],
+    "top": [
+      "CUN",
+      "SJU",
+      "GUA",
+      "SAL",
+      "SJO",
+      "LAX",
+      "ONT",
+      "SNA",
+      "DEN",
+      "PNS"
     ]
   },
   "tiers": [
@@ -46,10 +58,28 @@
       "from": "origin",
       "to": "domestic",
       "daysAhead": [
-        1,
-        0
+        1
       ],
       "everyMinutes": 30
+    },
+    {
+      "name": "top-today",
+      "from": "origin",
+      "to": "top",
+      "daysAhead": [
+        0,
+        1
+      ],
+      "everyMinutes": 60
+    },
+    {
+      "name": "today",
+      "from": "origin",
+      "to": "domestic",
+      "daysAhead": [
+        0
+      ],
+      "everyMinutes": 60
     },
     {
       "name": "fly-now-returns",
@@ -76,6 +106,38 @@
         9,
         10
       ],
+      "everyMinutes": 180
+    },
+    {
+      "name": "top-ahead",
+      "from": "origin",
+      "to": "top",
+      "daysAhead": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "everyMinutes": 360
+    },
+    {
+      "name": "top-returns",
+      "from": "top",
+      "to": "origin",
+      "daysAhead": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
       "everyMinutes": 360
     },
     {
@@ -97,8 +159,8 @@
       "everyMinutes": 360
     }
   ],
-  "maxPagesPerRun": 80,
-  "maxMinutes": 20,
+  "maxPagesPerRun": 90,
+  "maxMinutes": 25,
   "delayMs": [
     1500,
     3500

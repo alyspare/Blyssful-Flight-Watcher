@@ -100,6 +100,8 @@ const merged = mergeResults({ ...previous, origin: config.origin }, results, {
   runInfo: { planned: pages.length, due: pages.filter((p) => p.due).length, stoppedEarly, finishedAt: new Date().toISOString() },
 });
 
+merged.top = config.destinations.top ?? [];
+
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(merged));
 const s = merged.status;
