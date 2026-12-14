@@ -1,0 +1,61 @@
+/* Frontier GoWild board */
+.toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.search { flex: 1 1 200px; min-width: 0; }
+.summary { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.summary b { color: var(--ink); }
+
+.dests { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.dest { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.dest-head { display: flex; align-items: flex-start; gap: 10px; }
+.dest-name { flex: 1; min-width: 0; }
+.dest-city { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+.dest-meta { font-size: 12px; color: var(--muted); }
+.dest-low { text-align: right; }
+.dest-low .price { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.dest-low .from { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.flights { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.flight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.flight-times { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.flight-sub { font-size: 12px; color: var(--muted); }
+.flight-fare { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.flight-fare .gw { font-weight: 700; font-variant-numeric: tabular-nums; }
+.flight-fare .other { font-size: 11.5px; color: var(--muted); }
+.flight.no-gw .flight-times { color: var(--muted); }
+.trend { font-size: 11px; color: var(--muted); }
+.dest-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.empty { grid-column: 1 / -1; color: var(--on-bg); font-size: 14px; padding: 6px 0 12px; }
+
+.none-card { margin-top: 12px; }
+.none-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.none-list a, .none-list span { text-decoration: none; }
+.none-item { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 600; color: var(--ink); }
+.none-item small { font-weight: 500; color: var(--muted); }
+
+.calhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.calhead h3 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.dow { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; }
+.day { position: relative; aspect-ratio: 1 / 1; min-height: 34px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; }
+.day:hover { background: var(--wash); }
+.day.blank { visibility: hidden; cursor: default; }
+.day.past { color: var(--muted); opacity: .45; }
+.day.intl { background: var(--ok-wash); }
+.day.flynow { background: var(--ok-bg); border: 2px solid var(--ok-fg); font-weight: 700; color: var(--ok-fg); }
+.day.peak { background: var(--peak-bg); color: var(--peak-fg); }
+.day.peak::after { content: "$"; position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 700; color: var(--peak-fg); }
+.day.today { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.day.sel { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.sw.flynow { background: var(--ok-bg); border: 2px solid var(--ok-fg); }
+.sw.intl { background: var(--ok-wash); border: 1px solid var(--line); }
+.sw.peak { background: var(--peak-bg); }
+.today-key { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; color: var(--ink); }
+.detail { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--wash); font-size: 13px; line-height: 1.5; min-height: 3em; }
+.peaklist { list-style: none; margin: 0; padding: 0; }
+.peaklist li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.peaklist li:last-child { border-bottom: 0; }
+.peaklist .when { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.peaklist .what { color: var(--muted); text-align: right; }

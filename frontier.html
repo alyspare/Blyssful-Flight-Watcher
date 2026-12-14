@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#707F5E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23707F5E%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23FFFDF8%27%3EB%3C/text%3E%3C/svg%3E">
+<title>Frontier GoWild · Blyssful Flight Watcher</title>
+<link rel="stylesheet" href="assets/brand.css">
+<link rel="stylesheet" href="assets/frontier.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><span class="mark">B</span><span>Blyssful Travels <span class="sub2">· Flight Watcher</span></span></a>
+    <span class="sync" id="scan-status"><i></i><span>Loading…</span></span>
+  </header>
+  <nav class="pages" aria-label="Boards">
+    <a href="./"><span class="n">01</span>Home</a>
+    <a href="frontier.html" aria-current="page"><span class="n">02</span>Frontier GoWild</a>
+    <a href="./#american"><span class="n">03</span>American <span class="soon">Soon</span></a>
+  </nav>
+
+  <div class="page-head">
+    <p class="eyebrow">Home airport · DFW · Terminal E</p>
+    <h1>DFW <span class="hl">GoWild</span> board</h1>
+    <p class="sub" id="lede">Loading the latest GoWild seats…</p>
+  </div>
+
+  <section id="windows" aria-labelledby="windows-h">
+    <h2 class="sec-h" id="windows-h">Booking windows</h2>
+    <p class="sec-sub">DFW time (Central). The domestic window moves forward one day at midnight.</p>
+    <div class="grid-tiles">
+      <div class="card is-live">
+        <p class="tile-label">Fly now · Domestic</p>
+        <p class="big" id="t-dom">—</p>
+        <p class="note">Booking opens <span id="t-dom-days">1</span> day before departure. <span id="t-dom-peak"></span></p>
+      </div>
+      <div class="card">
+        <p class="tile-label">International window</p>
+        <p class="big" id="t-intl">—</p>
+        <p class="note">Mexico and Central America open <span id="t-intl-days">10</span> days before departure.</p>
+      </div>
+      <div class="card">
+        <p class="tile-label">Next domestic date unlocks in</p>
+        <p class="big" id="t-count">—</p>
+        <p class="note">At midnight DFW time, flights on <span id="t-next">—</span> open.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" aria-labelledby="live-h">
+    <h2 class="sec-h" id="live-h">Live GoWild seats</h2>
+    <p class="sec-sub" id="live-sub">Seat counts are from the last check and can change in seconds. Confirm on Frontier before you go.</p>
+    <div class="card toolbar">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Direction" id="dir">
+          <button type="button" data-dir="out" aria-pressed="true">From DFW</button>
+          <button type="button" data-dir="back" aria-pressed="false">Back to DFW</button>
+        </div>
+        <div class="seg dates" role="group" aria-label="Date" id="dates"></div>
+      </div>
+      <div class="controls">
+        <input class="input search" type="search" id="q" placeholder="Search a city or airport code" aria-label="Search">
+        <select class="ctl" id="sort" aria-label="Sort">
+          <option value="time">Earliest first</option>
+          <option value="price">Lowest GoWild price</option>
+          <option value="seats">Most seats left</option>
+        </select>
+        <label class="toggle"><input type="checkbox" id="gw-only" checked> GoWild seats only</label>
+        <label class="toggle"><input type="checkbox" id="nonstop"> Nonstop only</label>
+      </div>
+      <div class="summary" id="summary"></div>
+    </div>
+    <div class="dests" id="dests"></div>
+    <div class="card none-card" id="none-card" hidden>
+      <p class="tile-label">No GoWild seats at the last check</p>
+      <div class="none-list" id="none-list"></div>
+    </div>
+  </section>
+
+  <section id="calendar" aria-labelledby="cal-h">
+    <h2 class="sec-h" id="cal-h">Peak-day calendar</h2>
+    <p class="sec-sub">Peak days aren't blackouts. You can still book GoWild seats, but Frontier adds a charge of $<span id="pk-low">59</span> to $<span id="pk-high">229</span> per passenger, per segment. Tap a date to see when it opens.</p>
+    <div class="split">
+      <div class="card">
+        <div class="calhead">
+          <button class="icon-btn" id="cal-prev" type="button" aria-label="Previous month">‹</button>
+          <h3 id="cal-month">—</h3>
+          <button class="icon-btn" id="cal-next" type="button" aria-label="Next month">›</button>
+        </div>
+        <div class="cal" id="cal-grid"></div>
+        <ul class="legend">
+          <li><span class="sw flynow"></span>Fly now (domestic)</li>
+          <li><span class="sw intl"></span>Open for international</li>
+          <li><span class="sw peak"></span>Peak day ($)</li>
+          <li><span class="today-key">Underlined</span>= today</li>
+        </ul>
+        <p class="detail" id="cal-detail" aria-live="polite">Tap a date to see when GoWild booking opens for it.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-h">Coming peak stretches</h3>
+        <p class="note" style="margin-bottom:6px">Plan trips to land on either side of these.</p>
+        <ul class="peaklist" id="peaklist"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="costs" aria-labelledby="costs-h">
+    <h2 class="sec-h" id="costs-h">What a GoWild flight costs</h2>
+    <p class="sec-sub">Taxes and fees vary by airport and are shown at checkout. Bags and seats are extra.</p>
+    <div class="grid-tiles">
+      <div class="card"><p class="tile-label">GoWild fare</p><p class="big">$<span id="c-fare">0.01</span></p><p class="note">Per flight segment, plus taxes and fees.</p></div>
+      <div class="card"><p class="tile-label">Early booking (Fly Later)</p><p class="big">From $<span id="c-early">1</span></p><p class="note">Per passenger, per direction, on select flights offered before the standard window.</p></div>
+      <div class="card"><p class="tile-label">Peak-day charge</p><p class="big">$<span id="c-pk-low">59</span>–$<span id="c-pk-high">229</span></p><p class="note">Per passenger, per segment. Frontier shows the exact amount when you book.</p></div>
+    </div>
+  </section>
+
+  <details class="foot">
+    <summary>Where this comes from</summary>
+    <ul>
+      <li>Seats and prices: Frontier's public flight search, checked by this repo's GitHub Action about every 30 minutes. No Frontier login is used. Each "Search on Frontier" button opens the same search in your own browser.</li>
+      <li>Booking windows, peak days and the $0.01 fare: <a href="https://www.flyfrontier.com/deals/gowild-pass/" target="_blank" rel="noopener">Frontier's GoWild Pass page</a>. Early-booking charge: <a href="https://www.flyfrontier.com/fees" target="_blank" rel="noopener">Frontier's fees page</a>. Peak-day charge range: <a href="https://www.wildfares.com/gowild-blackout-dates" target="_blank" rel="noopener">WildFares</a>.</li>
+      <li>DFW route list: public route listings gathered December 14, 2026 (edit <code>config/frontier.json</code> to add or drop routes).</li>
+      <li>Not affiliated with Frontier Airlines.</li>
+    </ul>
+  </details>
+</div>
+<script src="assets/frontier.js"></script>
+</body>
+</html>

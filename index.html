@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#707F5E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23707F5E%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-style=%27italic%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23FFFDF8%27%3EB%3C/text%3E%3C/svg%3E">
+<title>Blyssful Flight Watcher</title>
+<link rel="stylesheet" href="assets/brand.css">
+<style>
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.board { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--ink); }
+.board:hover { box-shadow: 0 2px 10px rgba(20,30,10,.14); }
+.board .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.board h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.board.soon { opacity: .9; cursor: default; }
+.stat { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><span class="mark">B</span><span>Blyssful Travels <span class="sub2">· Flight Watcher</span></span></a>
+  </header>
+  <nav class="pages" aria-label="Boards">
+    <a href="./" aria-current="page"><span class="n">01</span>Home</a>
+    <a href="frontier.html"><span class="n">02</span>Frontier GoWild</a>
+    <a href="#american"><span class="n">03</span>American <span class="soon">Soon</span></a>
+  </nav>
+
+  <div class="page-head">
+    <p class="eyebrow">Home airport · DFW</p>
+    <h1>Blyssful <span class="hl">Flight</span> Watcher</h1>
+    <p class="sub">Flight boards for trips out of Dallas–Fort Worth. Each board is refreshed on a schedule by GitHub, with no airline login.</p>
+  </div>
+
+  <div class="boards">
+    <a class="card board" href="frontier.html" id="frontier">
+      <div class="row"><h2>Frontier GoWild</h2><span class="pill muted" id="fr-status">Checking…</span></div>
+      <div><div class="stat" id="fr-count">—</div><div class="note" id="fr-count-label">destinations with GoWild seats for the next fly-now date</div></div>
+      <p class="note">GoWild seats and prices from DFW, rechecked about every 30 minutes, with the peak-day calendar.</p>
+      <span class="btn primary sm" style="align-self:flex-start">Open the board →</span>
+    </a>
+    <div class="card board soon" id="american">
+      <div class="row"><h2>American Airlines</h2><span class="pill muted">Coming soon</span></div>
+      <p class="note">A regular fare board for American flights from DFW, with no pass. It needs a flight-price data source first.</p>
+    </div>
+  </div>
+
+  <details class="foot">
+    <summary>About</summary>
+    <ul>
+      <li>Not affiliated with Frontier Airlines or American Airlines. Seats change quickly, so always confirm on the airline's site before you go.</li>
+      <li>No airline account or login is used anywhere on this site.</li>
+    </ul>
+  </details>
+</div>
+<script>
+(async function () {
+  var statusEl = document.getElementById('fr-status');
+  var countEl = document.getElementById('fr-count');
+  try {
+    var res = await fetch('data/frontier.json', { cache: 'no-store' });
+    var data = await res.json();
+    var flights = Array.isArray(data.flights) ? data.flights : [];
+    var parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(function (p) { return [p.type, p.value]; }));
+    var t = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + 1)).toISOString().slice(0, 10);
+    var dests = new Set(flights.filter(function (f) { return f.o === 'DFW' && f.date === t && f.gw !== null; }).map(function (f) { return f.d; }));
+    var last = data.status && (data.status.lastOkAt || data.status.lastRunAt);
+    if (data.demo) { statusEl.textContent = 'Sample data'; statusEl.className = 'pill warn'; }
+    else if (!last) { statusEl.textContent = 'Waiting for first scan'; }
+    else {
+      var mins = Math.round((Date.now() - new Date(last)) / 60000);
+      statusEl.textContent = mins < 90 ? 'Updated ' + mins + ' min ago' : 'Updated ' + Math.round(mins / 60) + ' h ago';
+      statusEl.className = 'pill ' + (mins < 90 ? 'ok' : 'warn');
+    }
+    countEl.textContent = last || data.demo ? String(dests.size) : '—';
+  } catch (e) {
+    statusEl.textContent = 'No data yet';
+  }
+})();
+</script>
+</body>
+</html>
