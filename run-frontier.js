@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Checks Frontier's public search for GoWild seats on the routes in config/frontier.json
-// and writes the results the board reads (site/data/frontier.json).
+// and writes the results the board reads (_site/data/frontier.json).
 //
-//   node scraper/run-frontier.js                         scan whatever is due
-//   node scraper/run-frontier.js --plan                  list what would be scanned, touch nothing
-//   node scraper/run-frontier.js --route=DFW-LAS --date=2026-12-15   check one route now
+//   node run-frontier.js                         scan whatever is due
+//   node run-frontier.js --plan                  list what would be scanned, touch nothing
+//   node run-frontier.js --route=DFW-LAS --date=2026-12-15   check one route now
 //
 // Options: --config=path --prev=path (last published data) --out=path --headed
 
@@ -19,9 +19,9 @@ const args = Object.fromEntries(
   }),
 );
 
-const configPath = args.config || 'config/frontier.json';
-const prevPath = args.prev || 'site/data/frontier.json';
-const outPath = args.out || 'site/data/frontier.json';
+const configPath = args.config || 'frontier-config.json';
+const prevPath = args.prev || 'prev-frontier.json';
+const outPath = args.out || '_site/data/frontier.json';
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
 function readJson(file) {

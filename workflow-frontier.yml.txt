@@ -1,0 +1,85 @@
+name: Frontier GoWild scan
+
+on:
+  schedule:
+    # About every 30 minutes (times are UTC).
+    - cron: '7,37 * * * *'
+    # Just after midnight DFW time, when the next day's GoWild seats open.
+    - cron: '2 5,6 * * *'
+  workflow_dispatch:
+    inputs:
+      route:
+        description: 'Check one route now, e.g. DFW-LAS (blank = whatever is due)'
+        required: false
+      date:
+        description: 'Date for that route, YYYY-MM-DD (blank = today)'
+        required: false
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Put the site together
+        run: |
+          mkdir -p _site/assets/fonts _site/data
+          cp index.html frontier.html _site/
+          cp brand.css frontier.css frontier.js _site/assets/
+          cp dm-sans-wght.woff2 instrument-serif-italic.woff2 _site/assets/fonts/
+          cp gowild-rules.json peak-days.json routes-dfw.json _site/data/
+
+      - name: Get the data the site shows now
+        run: |
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data/frontier.json" -o prev-frontier.json \
+            || echo '{"origin":"DFW","status":{},"pages":{},"flights":[]}' > prev-frontier.json
+          cp prev-frontier.json _site/data/frontier.json
+
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'push'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the scanner
+        if: github.event_name != 'push'
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Check Frontier for GoWild seats
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          ROUTE: ${{ inputs.route }}
+          DATE: ${{ inputs.date }}
+        run: |
+          ARGS="--config=frontier-config.json --prev=prev-frontier.json --out=_site/data/frontier.json"
+          if [ -n "$ROUTE" ]; then ARGS="$ARGS --route=$ROUTE"; [ -n "$DATE" ] && ARGS="$ARGS --date=$DATE"; fi
+          node run-frontier.js $ARGS
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
