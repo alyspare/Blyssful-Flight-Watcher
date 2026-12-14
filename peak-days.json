@@ -1,0 +1,270 @@
+{
+ "source": "https://www.flyfrontier.com/deals/gowild-pass/",
+ "note": "Frontier's GoWild peak days. Holiday labels added for reference.",
+ "peakDays": [
+  {
+   "date": "2026-12-19",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-20",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-21",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-22",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-23",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-24",
+   "period": "Christmas"
+  },
+  {
+   "date": "2026-12-26",
+   "period": "New Year's"
+  },
+  {
+   "date": "2026-12-27",
+   "period": "New Year's"
+  },
+  {
+   "date": "2026-12-28",
+   "period": "New Year's"
+  },
+  {
+   "date": "2026-12-29",
+   "period": "New Year's"
+  },
+  {
+   "date": "2026-12-30",
+   "period": "New Year's"
+  },
+  {
+   "date": "2026-12-31",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-01-01",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-01-02",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-01-03",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-01-14",
+   "period": "MLK Day weekend"
+  },
+  {
+   "date": "2027-01-15",
+   "period": "MLK Day weekend"
+  },
+  {
+   "date": "2027-01-18",
+   "period": "MLK Day weekend"
+  },
+  {
+   "date": "2027-02-11",
+   "period": "Presidents' Day weekend"
+  },
+  {
+   "date": "2027-02-12",
+   "period": "Presidents' Day weekend"
+  },
+  {
+   "date": "2027-02-15",
+   "period": "Presidents' Day weekend"
+  },
+  {
+   "date": "2027-03-12",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-13",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-14",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-19",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-20",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-21",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-03-26",
+   "period": "Easter / spring break"
+  },
+  {
+   "date": "2027-03-27",
+   "period": "Easter / spring break"
+  },
+  {
+   "date": "2027-03-28",
+   "period": "Easter / spring break"
+  },
+  {
+   "date": "2027-03-29",
+   "period": "Easter / spring break"
+  },
+  {
+   "date": "2027-04-02",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-04-03",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-04-04",
+   "period": "Spring break"
+  },
+  {
+   "date": "2027-05-27",
+   "period": "Memorial Day weekend"
+  },
+  {
+   "date": "2027-05-28",
+   "period": "Memorial Day weekend"
+  },
+  {
+   "date": "2027-05-31",
+   "period": "Memorial Day weekend"
+  },
+  {
+   "date": "2027-07-01",
+   "period": "Fourth of July"
+  },
+  {
+   "date": "2027-07-02",
+   "period": "Fourth of July"
+  },
+  {
+   "date": "2027-07-03",
+   "period": "Fourth of July"
+  },
+  {
+   "date": "2027-07-04",
+   "period": "Fourth of July"
+  },
+  {
+   "date": "2027-07-05",
+   "period": "Fourth of July"
+  },
+  {
+   "date": "2027-09-02",
+   "period": "Labor Day weekend"
+  },
+  {
+   "date": "2027-09-03",
+   "period": "Labor Day weekend"
+  },
+  {
+   "date": "2027-09-06",
+   "period": "Labor Day weekend"
+  },
+  {
+   "date": "2027-10-07",
+   "period": "Columbus / Indigenous Peoples' Day weekend"
+  },
+  {
+   "date": "2027-10-08",
+   "period": "Columbus / Indigenous Peoples' Day weekend"
+  },
+  {
+   "date": "2027-10-11",
+   "period": "Columbus / Indigenous Peoples' Day weekend"
+  },
+  {
+   "date": "2027-11-23",
+   "period": "Thanksgiving"
+  },
+  {
+   "date": "2027-11-24",
+   "period": "Thanksgiving"
+  },
+  {
+   "date": "2027-11-27",
+   "period": "Thanksgiving"
+  },
+  {
+   "date": "2027-11-28",
+   "period": "Thanksgiving"
+  },
+  {
+   "date": "2027-11-29",
+   "period": "Thanksgiving"
+  },
+  {
+   "date": "2027-12-18",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-19",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-20",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-21",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-22",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-23",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-24",
+   "period": "Christmas"
+  },
+  {
+   "date": "2027-12-26",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-12-27",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-12-28",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-12-29",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-12-30",
+   "period": "New Year's"
+  },
+  {
+   "date": "2027-12-31",
+   "period": "New Year's"
+  }
+ ]
+}
